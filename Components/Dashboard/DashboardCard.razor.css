@@ -1,0 +1,30 @@
+.ratio-combo {
+    position: relative;
+    --percent: 60;
+}
+
+.ratio circle {
+    fill: none;
+    stroke: var(--bs-tertiary-color);
+    stroke-width: 0.6rem;
+    stroke-linecap: round;
+    transform-origin: 50% 50%;
+    transform: rotate(90deg);
+    filter: inset-shadow(0 10px 20px red);
+}
+
+.ratio circle:last-child {
+    --stroke: var(--bs-secondary);
+    stroke: var(--stroke);
+    stroke-dasharray: calc(3.141 * var(--percent) * 0.8), 500%;
+    transition: stroke-dasharray 1s ease-in-out;
+}
+
+.ratio-text {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    position: absolute;
+    text-align: center;
+    font-weight: bold;
+}
