@@ -21,7 +21,7 @@ builder.Services.AddScoped<ReminderService>();
 builder.Services.AddIndexedDB(dbStore =>
 {
     dbStore.DbName = "EventEaseDB";
-    dbStore.Version = 3;
+    dbStore.Version = 4;
     dbStore.Stores.Add(new StoreSchema
     {
         Name = "events",
@@ -46,7 +46,9 @@ builder.Services.AddIndexedDB(dbStore =>
         {
             new IndexSpec { Name = "email", KeyPath = "email", Unique = false },
             new IndexSpec { Name = "name", KeyPath = "name", Unique = false },
-            new IndexSpec { Name = "event_id", KeyPath = "event_id", Unique = false },
+            new IndexSpec { Name = "event_id", KeyPath = "eventId", Unique = false },
+            new IndexSpec { Name = "confirmed", KeyPath = "confirmed", Unique = false },
+            new IndexSpec { Name = "timestamp", KeyPath = "timestamp", Unique = false },
         }
     });
     dbStore.Stores.Add(new StoreSchema
@@ -58,7 +60,7 @@ builder.Services.AddIndexedDB(dbStore =>
             new IndexSpec { Name = "title", KeyPath = "title", Unique = false },
             new IndexSpec { Name = "message", KeyPath = "message", Unique = false },
             new IndexSpec { Name = "read", KeyPath = "read", Unique = false },
-            new IndexSpec { Name = "event_id", KeyPath = "event_id", Unique = false },
+            new IndexSpec { Name = "event_id", KeyPath = "eventId", Unique = false },
             new IndexSpec { Name = "timestamp", KeyPath = "timestamp", Unique = false },
         }
     });
