@@ -1,0 +1,71 @@
+@using EventEase.Models
+@using EventEase.Services
+@using System.Reflection.Metadata.Ecma335
+
+
+@inject IEventService eventService
+@inject NavigationManager Nav
+
+<div class="upcoming-events col">
+    <div class="card">
+
+        <div class="card-body overflow-x-auto">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th colspan="6">
+                            <h4 class="card-title">Latest Events</h4>    
+                        </th>
+                    </tr>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">photo</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="align-middle">
+                    @if (fiveLatestEvents != null) {
+                        @foreach(var f in fiveLatestEvents) {
+                            <tr @onclick="() => navigateToEvent(f.Id)" class="tr-pointer">
+                                <th scope="row">@(fiveLatestEvents.IndexOf(f)+1)</th>
+                                <td>
+                                    <EventThumbNail ImageUrl="@(f.ImageUrl)" />
+                                </td>
+                                <td>@(f.Name)</td>
+                                <td>@(f.Location)</td>
+                                <td>@(f.Date)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                </table>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    private Event[]? fiveLatestEvents;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        fiveLatestEvents = (await eventService.GetAllEventsAsync())
+            .OrderByDescending(e => e.Date)
+            .Take(5)
+            .ToArray();
+    }
+
+    private void navigateToEvent(int id) {
+        Nav.NavigateTo($"{Nav.BaseUri}events/{id}");
+    }
+}
+
+
+<style>
+    .tr-pointer {
+        cursor: pointer;
+    }
+</style>
