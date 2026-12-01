@@ -1,0 +1,108 @@
+@namespace EventEase.Components.Dashboard
+
+@using EventEase.Components.Dashboard
+@using EventEase.Models
+@using EventEase.Services
+@using Microsoft.VisualBasic
+@inject IEventService eventService
+
+<DashboardCard
+    Title="New Events" 
+    Body="@($"{allEvents-oldEvents} out of {allEvents} total")"
+    Percent=@((int)percent)
+    Stroke="@stroke"
+>
+    <div class="d-flex flex-column h-100 justify-content-center lh-sm position-relative">
+        <div class="dropdown actions">
+            <button class="dots btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
+                    <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
+                </svg>
+            </button>
+            <ul class="dropdown-menu">
+                <li><button class="dropdown-item" @onclick="upcoming">upcoming</button></li>
+                <li><button class="dropdown-item" @onclick="old">old</button></li>
+                <li><button class="dropdown-item" @onclick="canceled">canceled</button></li>
+            </ul>
+        </div>
+        @if (featuring == "old") {
+            <div class="fw-bold text-xs">OLD EVENTS</div>
+            <div> <span class="fs-1 fw-bold text-warning">@oldEvents</span> old evnts</div>
+            <div>out of <span class="fs-5 fw-bolder text-info">@allEvents</span> total</div>
+        } else if (featuring == "upcoming") {
+            <div class="fw-bold text-xs">UPCOMING EVENTS</div>
+            <div> <span class="fs-1 fw-bold text-success">@upcomingEvents</span> upcoming</div>
+            <div>out of <span class="fs-5 fw-bolder text-info">@allEvents</span> total</div>
+        } else if (featuring == "canceled") {
+            <div class="fw-bold text-xs">CANCELED EVENTS</div>
+            <div> <span class="fs-1 fw-bold text-danger">@canceledEvents</span> canceled</div>
+            <div>out of <span class="fs-5 fw-bolder text-info">@allEvents</span> total</div>
+        }
+    </div>
+</DashboardCard>
+
+
+@code {
+    [Parameter]
+    public EventCallback<string>? OnClickChangeCircleColor {get; set;}
+
+    private string featuring = "upcoming";
+    private string stroke = "var(--bs-success)";
+
+    private double allEvents, oldEvents, canceledEvents, upcomingEvents;
+    private double oldPercent, canceledPercent, upcomingPercent;
+    private double percent; 
+    protected override async  Task OnInitializedAsync()
+    {
+        var events = await eventService.GetAllEventsAsync();
+
+        allEvents = events.Count();
+        oldEvents = events.Where(e=> e.Date < DateTime.Today).Count();
+        canceledEvents = events.Where(e => e.Canceled).Count();
+        upcomingEvents = events.Where(e=> e.Date.CompareTo(DateTime.Today) >= 0).Count();
+
+        oldPercent =  oldEvents * 100 / allEvents;
+        canceledPercent = canceledEvents * 100 / allEvents;
+        upcomingPercent = upcomingEvents * 100 / allEvents;
+
+        percent = upcomingPercent;
+    }
+
+    private void upcoming() {
+        featuring = "upcoming";
+        stroke="var(--bs-success)";
+        percent = upcomingPercent;
+        StateHasChanged();
+    } 
+    private void old() {
+        featuring = "old";
+        stroke="var(--bs-warning)";
+        percent = oldPercent;
+        StateHasChanged();
+    }
+
+    private void canceled() {
+        featuring = "canceled";
+        stroke="var(--bs-danger)";
+        percent=canceledPercent;
+        StateHasChanged();
+    }
+}
+
+
+<style>
+    .actions {
+        position: absolute;
+        top: -0.75rem;
+        right: -0.75rem;
+        
+        button.dots {
+            padding: 0;
+            margin: 0;
+
+            &::after {
+                content: none; /*to remove the caret*/
+            }
+        }
+    }
+</style>

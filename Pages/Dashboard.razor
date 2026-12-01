@@ -1,0 +1,23 @@
+@page "/dashboard"
+
+@using EventEase.Components.Dashboard
+
+<div class="dashboard-container vstack gap-2">
+    <div class="row g-2">
+        <DashboardHeader/>
+    </div>
+    <div class="row g-2">
+        <AttendeesChart/>
+        <NotificationsSummary/>
+    </div>
+    <div class="row g-2">
+        <UpcomingEvents />
+    </div>
+</div>
+
+<style>
+    .dashboard-container {
+        max-width: 1250px;
+        margin: 0rem 1rem 2rem 1rem;
+    }
+</style>

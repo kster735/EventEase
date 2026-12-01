@@ -1,0 +1,93 @@
+@namespace EventEase.Components.Dashboard
+
+@using EventEase.Components.Dashboard
+@using EventEase.Services
+@inject IAttendeeService attendeeService
+
+<DashboardCard
+    Title="New Events" 
+    Percent=@((int)percent)
+    Stroke="@stroke"
+>
+    <div class="d-flex flex-column h-100 justify-content-center lh-sm position-relative">
+        <div class="dropdown actions">
+            <button class="dots btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
+                    <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
+                </svg>
+            </button>
+            <ul class="dropdown-menu">
+                <li><button class="dropdown-item" @onclick="confirmed">confirmed</button></li>
+                <li><button class="dropdown-item" @onclick="notConfirmed">not confirmed</button></li>
+            </ul>
+        </div>
+        @if (featuring == "confirmed") {
+            <div class="fw-bold text-xs">CONFIRMED ATTENDEES</div>
+            <div> <span class="fs-1 fw-bold text-success">@confirmedAttendees</span> confirmed</div>
+            <div>out of <span class="fs-5 fw-bolder text-info">@allAttendees</span> total</div>
+        } else if (featuring == "notConfirmed") {
+            <div class="fw-bold text-xs">NOT CONFIRMED ATTENDEES</div>
+            <div> <span class="fs-1 fw-bold text-danger">@notConfirmedAttendees</span> unconfirmed</div>
+            <div>out of <span class="fs-5 fw-bolder text-info">@allAttendees</span> total</div>
+        }
+    </div>
+</DashboardCard>
+
+
+@code {
+    [Parameter]
+    public EventCallback<string>? OnClickChangeCircleColor {get; set;}
+
+    private string featuring = "confirmed";
+    private string stroke = "var(--bs-success)";
+
+    private double allAttendees, confirmedAttendees, notConfirmedAttendees;
+    private double confirmedPercent, notConfirmedPercent;
+    private double percent; 
+    protected override async  Task OnInitializedAsync()
+    {
+        var events = await attendeeService.GetAllAttendeesAsync();
+
+        allAttendees = events.Count();
+        confirmedAttendees = events.Where(a=> a.Confirmed).Count();
+        notConfirmedAttendees = events.Where(a => !a.Confirmed).Count();
+
+        confirmedPercent =  confirmedAttendees * 100 / allAttendees;
+        notConfirmedPercent = notConfirmedAttendees * 100 / allAttendees;
+
+        percent = confirmedPercent;
+
+        stroke = "var(--bs-success)";
+    }
+
+    private void confirmed() {
+        featuring = "confirmed";
+        stroke="var(--bs-success)";
+        percent = confirmedPercent;
+        StateHasChanged();
+    } 
+    private void notConfirmed() {
+        featuring = "notConfirmed";
+        stroke="var(--bs-danger)";
+        percent = notConfirmedPercent;
+        StateHasChanged();
+    }
+}
+
+
+<style>
+    .actions {
+        position: absolute;
+        top: -0.75rem;
+        right: -0.75rem;
+        
+        button.dots {
+            padding: 0;
+            margin: 0;
+
+            &::after {
+                content: none; /*to remove the caret*/
+            }
+        }
+    }
+</style>

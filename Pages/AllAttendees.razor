@@ -2,50 +2,62 @@
 @using EventEase.Models
 @using EventEase.Components
 @using Microsoft.AspNetCore.Components
+@using Microsoft.Extensions.Options
 @inject Services.IAttendeeService attendeeService
 @inject Services.IEventService eventService
 
-<h1>
-    All Attendees
-</h1>
-<div>
-    <table class="table table-striped overflow-scroll">
-        <thead>
-            <th>#</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th></th>
-        </thead>
-        <tbody class="overflow-scroll">
-        @if (_attendees != null) {
-            @foreach (var attendee in _attendees) {
-                <tr @key=@attendee.Id>
-                    <td> @($"{@_attendees.IndexOf(attendee)+1}")</td>
-                    <td> @attendee.Name </td>
-                    <td> @attendee.Email </td>
-                    <td> 
-                        <button @onclick="() => askDelete(attendee.Id)" class="btn btn-sm btn-danger text-white">
-                            Unsubscribe
-                        </button> 
-                    </td>
-                   
-                </tr>
+
+<div class="container-sm mt-4">
+    <h1>
+        All Attendees
+    </h1>
+    <div>
+        <table class="table table-striped overflow-auto">
+            <thead>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th></th>
+                <th></th>
+            </thead>
+            <tbody class="overflow-scroll">
+            @if (_attendees != null) {
+                @foreach (var attendee in _attendees) {
+                    <tr @key=@attendee.Id>
+                        <td> @($"{@_attendees.IndexOf(attendee)+1}")</td>
+                        <td> @attendee.Name </td>
+                        <td> @attendee.Email </td>
+                        <td> 
+                            <button @onclick="() => askDelete(attendee.Id)" class="btn btn-sm btn-danger text-white">
+                                Unsubscribe
+                            </button>
+                        </td>
+                        <td>
+                            <div class="form-check text-primary">
+                            <label class="form-check-label" for="@($"confirm{attendee.Id}")">
+                                confirmed
+                            </label>
+                                <input @onchange="() => confirm(attendee)" class="form-check-input" type="checkbox" checked="@attendee.Confirmed" id="@($"confirm{attendee.Id}")">
+                            </div> 
+                        </td>
+                    </tr>
+                }
+            } else {
+                <div>No Attendees</div>
             }
-        } else {
-            <div>No Attendees</div>
-        }
-        </tbody>
-    </table>
+            </tbody>
+        </table>
+    </div>
+    <Modal
+        @ref="_deleteModal"
+        Id=@($"modal{_attendeeToDeleteID}")
+        Title="Unsubscribe"
+        Body="Are you sure you want to unsubscribe"
+        CancelText="Cancel"
+        ConfirmText="Unsubscribe"
+        OnConfirm="Unsubscribe" 
+    />
 </div>
-<Modal
-    @ref="_deleteModal"
-    Id=@($"modal{_attendeeToDeleteID}")
-    Title="Unsubscribe"
-    Body="Are you sure you want to unsubscribe"
-    CancelText="Cancel"
-    ConfirmText="Unsubscribe"
-    OnConfirm="Unsubscribe" 
-/>
 
 @code {
     private List<AttendeeModel>? _attendees= new List<AttendeeModel>();
@@ -72,4 +84,8 @@
         }
     }
     
+    private async Task confirm(AttendeeModel attendee) {
+        attendee.Confirmed = !attendee.Confirmed;
+        await attendeeService.UpdateAttendeeAsync(attendee);
+    } 
 }

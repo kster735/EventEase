@@ -16,7 +16,7 @@
 
   <Target Name="CompileSass" BeforeTargets="Build">
     <Exec
-      Command="sass Styles/bootstrap-custom.scss wwwroot/css/bootstrap-custom.css --style=compressed" />
+      Command="npx sass Styles/bootstrap-custom.scss wwwroot/css/bootstrap-custom.css --style=compressed" />
   </Target>
 
 

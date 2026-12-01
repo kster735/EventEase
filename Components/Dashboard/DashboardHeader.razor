@@ -1,0 +1,22 @@
+@namespace EventEase.Components.Dashboard
+
+
+<div class="dash-header col-">
+    @* <div class="card buttons mb-2">
+        <div class="d-flex justify-content-end align-items-center gap-2 p-3">
+            <button class="btn btn-info">Events</button>
+            <button class="btn btn-info">Attendees</button>
+        </div>
+    </div> *@
+    <div class="cards row row-cols-1 row-cols-lg-3 g-2">
+        <div class="col">
+            <EventsCard />
+        </div>
+        <div class="col">
+            <AttendeesCard/>
+        </div>
+        <div class="col">
+            <NotificationsCard/>
+        </div>
+    </div>
+</div>

@@ -13,4 +13,6 @@ public class AttendeeModel
     [EmailAddress(ErrorMessage = "Invalid email address format.")]
     public string? Email { get; set; }
     public int EventId { get; set; }
+    public bool Confirmed { get; set; }
+    public DateTime Timestamp { get; set; }
 }
