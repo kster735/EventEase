@@ -1,0 +1,29 @@
+@namespace EventEase.Components.Dashboard
+
+
+<img src="@_imageUrl" class="thumb object-fit-cover rounded-circle border border-2" alt="@_imageAlt" width=36 height=36>
+
+@code {
+    private string _imageUrl= "/img/eventDefault.jpg";
+    private string _imageAlt= "Default Event Image"; 
+    [Parameter] public string? ImageUrl {get; set;}
+    [Parameter] public string? ImageAlt {get; set;}
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (!String.IsNullOrWhiteSpace(ImageUrl)) {
+            _imageUrl = ImageUrl;
+        }
+        if (!String.IsNullOrWhiteSpace(ImageAlt)) {
+            _imageAlt = ImageAlt;
+        }
+        return base.OnParametersSetAsync();
+    }
+}
+
+
+<style>
+    .thumb {
+        box-shadow: 0 3px 5px 1px rgba(0,0,0, 0.4);
+    }
+</style>
