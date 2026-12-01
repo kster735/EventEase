@@ -1,0 +1,4 @@
+[
+    {"id": 201, "title": "Event Reminder", "message": "Tech Conference starts tomorrow!", "read": false, "eventId": 1, "timestamp": "2026-01-05T09:00:00Z"},
+    {"id": 203, "title": "Update", "message": "New lineup announced for Music Festival!", "read": true, "eventId": 2, "timestamp": "2026-02-20T12:00:00Z"}
+]
