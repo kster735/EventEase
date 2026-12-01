@@ -51,11 +51,12 @@ public class AttendeesServiceIndexedDB : IAttendeeService
 
     public Task<AttendeeModel> UpdateAttendeeAsync(AttendeeModel updatedAttendee)
     {
-        throw new NotImplementedException();
+        _db.UpdateRecord(new StoreRecord<AttendeeModel>
+        {
+            Storename = "attendees",
+            Data = updatedAttendee,
+        });
+        return Task.FromResult(updatedAttendee);
     }
 
-    public Task<AttendeeModel> UpdateEventAsync(AttendeeModel updatedEvent)
-    {
-        throw new NotImplementedException();
-    }
 }
