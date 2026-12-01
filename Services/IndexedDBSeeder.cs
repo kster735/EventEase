@@ -44,5 +44,38 @@ public class IndexedDbSeeder
             await _db.AddRecord(storedEvent);
         }
 
+
+        // 3. Load JSON from wwwroot/data/attendees.json
+        var attendees = await _http.GetFromJsonAsync<List<AttendeeModel>>("sample-data/attendees.json");
+
+        if (attendees is null || attendees.Count == 0)
+            return;
+
+        foreach (var attendee in attendees)
+        {
+            var storedAttendee = new StoreRecord<AttendeeModel>
+            {
+                Storename = "attendees",
+                Data = attendee,
+            };
+
+            await _db.AddRecord(storedAttendee);
+        }
+
+
+        // 4. Load JSON from wwwroot/data/notifications.json
+        var notifications = await _http.GetFromJsonAsync<List<Notification>>("sample-data/notifications.json");
+        if (notifications is null || notifications.Count == 0)
+            return;
+        foreach (var notification in notifications)
+        {
+            var storedNotification = new StoreRecord<Notification>
+            {
+                Storename = "notifications",
+                Data = notification,
+            };
+
+            await _db.AddRecord(storedNotification);
+        }
     }
 }
