@@ -27,12 +27,12 @@ jobs:
         run: dotnet publish -c Release
 
       - name: Add .nojekyll
-        run: touch bin/Release/net8.0/publish/wwwroot/.nojekyll
+        run: touch bin/Release/net10.0/publish/wwwroot/.nojekyll
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: bin/Release/net8.0/publish/wwwroot
+          path: bin/Release/net10.0/publish/wwwroot
 
   deploy:
     environment:
