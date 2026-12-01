@@ -1,0 +1,92 @@
+@* <div class="notifications-summary col col-lg-4">
+    <div class="card h-100">
+        <div class="card-body">
+            Notifications Summary
+        </div>
+    </div>
+</div> *@
+
+
+@using EventEase.Models
+@using EventEase.Services
+@using System.Reflection.Metadata.Ecma335
+@using System.Diagnostics.CodeAnalysis
+
+
+@inject INotificationStoreService notificationStoreService
+@inject NavigationManager Nav
+
+<div class="notifications-summary col col-lg-4">
+    <div class="card h-100">
+
+        <div class="card-body overflow-x-auto">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th colspan="6">
+                            <h5 class="card-title">Latest Notifications</h5>    
+                        </th>
+                    </tr>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col"></th>
+                        <th scope="col">Title</th>
+                        <th scope="col">Message</th>
+                    </tr>
+                </thead>
+                <tbody class="align-middle">
+                    @if (fiveLatestNotifications != null) {
+                        @foreach(var n in fiveLatestNotifications) {
+                            <tr @onclick="() => navigateToEvent(n.Id)" class="tr-pointer">
+                                <th scope="row">@(fiveLatestNotifications.IndexOf(n)+1)</th>
+                                <td>
+                                    @if(n.Read) {
+                                        <span class="isread" style="--color:gray"></span>
+                                    } else {
+                                        <span class="isread" style="--color:red"></span>
+                                    }
+                                </td>
+                                <td>@(n.Title)</td>
+                                <td>@(n.Message.Substring(0, Math.Min(8, n.Message.Length
+                                    )) + "...")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                </table>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    private Notification[]? fiveLatestNotifications;
+    protected override async Task OnInitializedAsync()
+    {
+        fiveLatestNotifications = (await notificationStoreService.GetAllNotificationsAsync())
+            .OrderByDescending(e => e.Timestamp)
+            .Take(5)
+            .ToArray();
+    }
+
+    private void navigateToEvent(int id) {
+        Nav.NavigateTo($"{Nav.BaseUri}notifications");
+    }
+}
+
+
+<style>
+    .tr-pointer {
+        cursor: pointer;
+    }
+
+    .isread {
+        --color: red;
+        display: inline-block;       
+        width: 8px;                  
+        height: 8px;
+        border-radius: 50%;         
+        background-color: var(--color);
+        box-sizing: border-box;    
+    }
+</style>
