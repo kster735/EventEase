@@ -1,0 +1,92 @@
+@namespace EventEase.Components.Dashboard
+
+@using EventEase.Components.Dashboard
+@using EventEase.Services
+@inject INotificationStoreService notificationStoreService
+
+<DashboardCard
+    Title="NOTIFICATIONS" 
+    Body="@($"{allNotifications-unReadNotifications} out of {allNotifications} total")"
+    Percent=@((int)percent)
+    Stroke="@stroke"
+>
+    <div class="d-flex flex-column h-100 justify-content-center lh-sm position-relative">
+        <div class="dropdown actions">
+            <button class="dots btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
+                    <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
+                </svg>
+            </button>
+            <ul class="dropdown-menu">
+                <li><button class="dropdown-item" @onclick="read">read</button></li>
+                <li><button class="dropdown-item" @onclick="unRead">unread</button></li>
+            </ul>
+        </div>
+        @if (featuring == "read") {
+            <div class="fw-bold text-xs">READ NOTIFICATIONS</div>
+            <div> <span class="fs-1 fw-bold text-success">@readNotifications</span> read</div>
+            <div>out of <span class="fs-5 fw-bolder text-info">@allNotifications</span> total </div>
+        } else if (featuring == "unRead") {
+            <div class="fw-bold text-xs">UNREAD NOTIFICATIONS</div>
+            <div> <span class="fs-1 fw-bold text-danger">@unReadNotifications</span> unread</div>
+            <div>out of <span class="fs-5 fw-bolder text-info">@allNotifications</span> total</div>
+        } 
+    </div>
+</DashboardCard>
+
+
+@code {
+    [Parameter]
+    public EventCallback<string>? OnClickChangeCircleColor {get; set;}
+
+    private string featuring = "read";
+    private string stroke = "var(--bs-success)";
+
+    private double allNotifications, readNotifications, unReadNotifications;
+    private double readPercent, unReadPercent;
+    private double percent; 
+    protected override async  Task OnInitializedAsync()
+    {
+        var notifications = await notificationStoreService.GetAllNotificationsAsync();
+
+        allNotifications = notifications.Count();
+        readNotifications = notifications.Where(e=> e.Read).Count();
+        unReadNotifications = allNotifications - readNotifications;
+        
+        readPercent =  readNotifications * 100 / allNotifications;
+        unReadPercent = unReadNotifications * 100 / allNotifications;
+
+        percent = readPercent;
+    }
+
+    private void read() {
+        featuring = "read";
+        stroke="var(--bs-success)";
+        percent = readPercent;
+        StateHasChanged();
+    } 
+    private void unRead() {
+        featuring = "unRead";
+        stroke="var(--bs-danger)";
+        percent = unReadPercent;
+        StateHasChanged();
+    }
+}
+
+
+<style>
+    .actions {
+        position: absolute;
+        top: -0.75rem;
+        right: -0.75rem;
+        
+        button.dots {
+            padding: 0;
+            margin: 0;
+
+            &::after {
+                content: none; /*to remove the caret*/
+            }
+        }
+    }
+</style>
