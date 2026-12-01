@@ -1,5 +1,3 @@
-
-
 function getCurrentTheme() {
     const root = document.documentElement;
     let current = root.getAttribute("data-bs-theme");
