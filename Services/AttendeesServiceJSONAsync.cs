@@ -1,6 +1,7 @@
 namespace EventEase.Services;
 
 using EventEase.Models;
+using System.Net.Http.Json;
 
 // async crud operations for attendees
 public class AttendeesServiceJSONAsync : IAttendeeService
@@ -20,9 +21,10 @@ public class AttendeesServiceJSONAsync : IAttendeeService
         throw new NotImplementedException();
     }
 
-    public Task<IEnumerable<AttendeeModel>> GetAllAttendeesAsync()
+    public async Task<IEnumerable<AttendeeModel>> GetAllAttendeesAsync()
     {
-        throw new NotImplementedException();
+        var attendees = await _http.GetFromJsonAsync<IEnumerable<AttendeeModel>>("sample-data/attendees.json");
+        return attendees ?? new List<AttendeeModel>();
     }
 
     public Task<List<AttendeeModel>> GetAttendeesByEventIdAsync(int eventId)
