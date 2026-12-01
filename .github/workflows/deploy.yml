@@ -29,6 +29,9 @@ jobs:
       - name: Add .nojekyll
         run: touch bin/Release/net10.0/publish/wwwroot/.nojekyll
 
+      - name: Create 404 page
+        run: cp bin/Release/net10.0/publish/wwwroot/index.html bin/Release/net10.0/publish/wwwroot/404.html 
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
