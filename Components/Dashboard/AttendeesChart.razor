@@ -1,0 +1,92 @@
+@using EventEase.Services
+@using EventEase.Models
+@using System.ComponentModel.DataAnnotations
+@inject IAttendeeService attendeeService
+@inject IEventService   eventService
+@inject IJSRuntime JS
+
+<div class="attendees-chart col-12 col-lg-8">
+    <div class="card h-100">
+        <div class="card-body">
+            <canvas id="chart" height="368" class="w-100"></canvas>      
+        </div>
+    </div>
+</div>
+
+
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) {
+            string[] labels;
+            int[]? data;
+
+            var events = await eventService.GetAllEventsAsync();
+            var attendees = await attendeeService.GetAllAttendeesAsync();
+            var attendeesByEventIDQuery = events.GroupJoin(attendees, 
+            ev => ev.Id,
+             at => at.EventId,
+                (ev, atCol) => 
+                    new {
+                        EventName = ev.Name,
+                        AttendeesCount = atCol.Count()
+                    }
+                );
+
+            List<string> labelsList = new();
+            List<int> dataList = new();
+
+            foreach (var q in attendeesByEventIDQuery) {
+                labelsList.Add(q.EventName ?? "");
+                dataList.Add(q.AttendeesCount);
+            }
+
+            labels = labelsList.ToArray();
+            data = dataList.ToArray();
+
+            var attendeesByDateRangeQuery = attendees
+                .GroupBy(a => a.Timestamp );
+
+            List<string> dateLabelList = new List<string>();    
+            List<int> atttendeeByDateDataList = new List<int>();
+
+            foreach (var q in attendeesByDateRangeQuery)
+            {   
+                dateLabelList.Add(q.Key + "");
+                Console.WriteLine(q.Key + "" + "Count " + q.Count());
+                atttendeeByDateDataList.Add(q.Count());               
+            }
+
+
+
+
+            var config = new
+            {
+                type = "bar",
+                data = new
+                {
+                    labels,
+                    datasets = new[]
+                    {
+                        new {
+                            label = "Attendees",
+                            data,
+                            borderColor = "#0d6efd",
+                            backgroundColor = "rgba(13,110,253,0.5)",
+                            borderRadius = 50,
+                            tension= 0.3
+                        }
+                    }
+                },
+                options = new
+                {
+                    responsive = false,
+                    maintainAspectRatio = false,
+                }
+            };
+
+            await JS.InvokeVoidAsync("chartInterop.createChart", "chart", config);
+        }
+    }
+}
