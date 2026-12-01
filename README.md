@@ -2,6 +2,8 @@
 
 EventEase is a .NET 10 Blazor WebAssembly app for managing events and attendees.
 
+You can see the app deployed on github pages: https://kster735.github.io/EventEase/
+
 ## Features
 
 - Dashboard with upcoming events, attendee chart, and notification summary
